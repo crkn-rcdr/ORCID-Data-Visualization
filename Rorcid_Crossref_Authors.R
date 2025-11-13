@@ -174,20 +174,21 @@ my_query <- glue('ringgold-org-id:', ringgold_id,
 # keep in mind that ROR ID and organization name are strings and need double quotes inside the 
 # single quotes used here for concatenation
 # replace these  example lines from Temple University carefully with ones you are interested in 
-my_query <- glue('ringgold-org-id:', '6558', 
-                 ' OR ringgold-org-id:', '43297',
-                 ' OR ringgold-org-id:', '83908',
-                 ' OR grid-org-id:', 'grid.264727.2', 
-                 ' OR grid-org-id:', 'grid.469246.b', 
-                 ' OR grid-org-id:', 'grid.460938.0', 
-                 ' OR ror-org-id:"', 'https://ror.org/00kx1jb78', 
-                 '" OR ror-org-id:"', 'https://ror.org/04zzmzt85',
-                 '" OR ror-org-id:"', 'https://ror.org/03savr706', 
-                 '" OR email:*', '@temple.edu', 
-                 ' OR email:*', '@tuj.temple.edu', 
-                 ' OR affiliation-org-name:"', 'Temple University',
-                 '" OR affiliation-org-name:"', 'Temple Ambler',
-                 '" OR affiliation-org-name:"', 'Temple Japan', '"')
+# and uncomment the below when you're done.
+# my_query <- glue('ringgold-org-id:', '6558', 
+#                 ' OR ringgold-org-id:', '43297',
+#                 ' OR ringgold-org-id:', '83908',
+#                 ' OR grid-org-id:', 'grid.264727.2', 
+#                 ' OR grid-org-id:', 'grid.469246.b', 
+#                 ' OR grid-org-id:', 'grid.460938.0', 
+#                 ' OR ror-org-id:"', 'https://ror.org/00kx1jb78', 
+#                '" OR ror-org-id:"', 'https://ror.org/04zzmzt85',
+#                '" OR ror-org-id:"', 'https://ror.org/03savr706', 
+#                '" OR email:*', '@temple.edu', 
+#                 ' OR email:*', '@tuj.temple.edu', 
+#                 ' OR affiliation-org-name:"', 'Temple University',
+#                '" OR affiliation-org-name:"', 'Temple Ambler',
+#                '" OR affiliation-org-name:"', 'Temple Japan', '"')
 
 # get the counts
 ##### TIME: this may hang a bit if institution has many ORCID ID holders(e.g. for Temple University's data [~3500 IDs], this took a few seconds)
@@ -754,7 +755,7 @@ authlist_all <- auths_merge %>%
 
 # add some columns to authlist_all to help with this deduplicating
 authlist_all$orcid_coauth <- with(authlist_all, 
-                                  ifelse(is.na(ORCID),'',str_sub(ORCID, 18, 37))
+                                  ifelse(is.na(ORCID),'',str_sub(ORCID, 19, 37))
 )
 
 # fullname identifier for the home author, striped of punctuation and whitespace
