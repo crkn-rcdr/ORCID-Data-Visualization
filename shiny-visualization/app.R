@@ -26,11 +26,11 @@ library(stringr)
 library(tidyr)
 
 # Custom variables for file paths, organization, and dates
-setwd("ENTER YOUR WORKING DIRECTORY HERE")  
-file_path <- "ENTER YOUR FILE PATH HERE"    
-organization_name <- "ENTER YOUR ORGANIZATION NAME HERE"  
-start_date <- "ENTER START DATE HERE"        
-update_date <- "ENTER UPDATE DATE HERE"       
+setwd("/Users/madisonkritzler/MtADATA3101 Personal Repository/ORCID-Data_Visualization-Personal-Fork")  
+file_path <- "./data/orcid_data_latlng.csv"    
+organization_name <- "Mount Allison University"  
+start_date <- "2020"        
+update_date <- "2024"       
 
 
 # Generate subtitle panel for displaying dates
