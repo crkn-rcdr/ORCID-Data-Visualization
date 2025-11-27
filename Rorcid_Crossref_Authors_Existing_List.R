@@ -63,13 +63,9 @@ rm(list = ls())
 # you can skip to the next section: "set some variables"
 
 # 1. If you haven’t done so already, create an ORCID account at https://orcid.org/signin. 
-# 2. In the upper right corner, click your name, then in the drop-down menu, click Developer Tools. Note: In order to access Developer Tools, you must verify your email address. 
-# 3. If you have not already verified your email address, you will be prompted to do so at this point.
-# 4. Click the “Register for the free ORCID public API” button
-# 5. Review and agree to the terms of service when prompted.
-# 6. Add your name in the Name field, https://www.orcid.org in the Your Website URL field, “Getting public API key” in Description field, and https://www.orcid.org in the redirect URI field. Click the diskette button to save.
-# 7. A gray box will appear including your Client ID and Client Secret. In the below code chunk, copy and paste the client ID and the client secret respectively. 
-# 8. Make sure to leave the quotation marks (e.g. orcid_client_id <- "APP-FDFJKDSLF320SDFF" and orcid_client_secret <- "c8e987sa-0b9c-82ed-91as-1112b24234e"). 
+# 2. Set up the Public API client using instructions from "How do I register a Public API client?" at https://info.orcid.org/what-is-orcid/services/public-api/
+# 3. In the below code chunk, copy and paste the client ID and the client secret respectively. 
+# 4. Make sure to leave the quotation marks (e.g. orcid_client_id <- "APP-FDFJKDSLF320SDFF" and orcid_client_secret <- "c8e987sa-0b9c-82ed-91as-1112b24234e"). 
 
 # copy/paste your client ID from https://orcid.org/developer-tools
 orcid_client_id <- "PASTE MY CLIENT ID HERE"
