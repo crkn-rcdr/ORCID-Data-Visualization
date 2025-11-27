@@ -10,3 +10,6 @@
 * In the data pull, the columns for provinces (or states) are called **Region1** (home institution) and **Region2** (collaborating institution). 
 ## Further data cleaning
 Consider using a tool such as OpenRefine to further clean the dataset. 
+
+
+

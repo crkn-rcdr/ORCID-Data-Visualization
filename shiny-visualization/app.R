@@ -26,23 +26,31 @@ library(stringr)
 library(tidyr)
 
 # Custom variables for file paths, organization, and dates
-setwd("ENTER YOUR WORKING DIRECTORY HERE")  
-file_path <- "ENTER YOUR FILE PATH HERE"    
-organization_name <- "ENTER YOUR ORGANIZATION NAME HERE"  
-start_date <- "ENTER START DATE HERE"        
-update_date <- "ENTER UPDATE DATE HERE"       
+# start date is now min date, the earliest date in the dataset
+# end date/update date is now max date, the latest date in the dataset
+#users can pick dates within the range of min and max of the dataset for more curated visualization
+#title doesn't exist for my dataset, so the collaborations map and individual search don't work 
+setwd("/Users/madisonkritzler/MtADATA3101 Personal Repository/ORCID-Data_Visualization-Personal-Fork")  
+file_path <- "../data/orcid_data_latlng.csv"    
+organization_name <- "Mount Allison University"  
+
+my_data = read.csv("/Users/madisonkritzler/MtADATA3101 Personal Repository/ORCID-Data_Visualization-Personal-Fork/data/orcid_data_latlng.csv")
+min_date = min(my_data$issued)
+max_date = max(my_data$issued)
+
 
 
 # Generate subtitle panel for displaying dates
-generateSubtitlePanel <- function(org_name = organization_name, start = start_date, end = update_date) {
+generateSubtitlePanel <- function(org_name = organization_name, start = min_date, end = max_date) {
   div(
     class = "subtitle",
     HTML(paste("<h3>","(", start, " - ", end, ") ", " Data pulled on ", end, "</h3>", sep = ""))
   )
 }
 
+
 # Generate title panel for the UI
-generateTitlePanel <- function(org_name = organization_name, start = start_date, end = update_date) {
+generateTitlePanel <- function(org_name = organization_name, start = min_date, end = max_date) {
   tagList(
     titlePanel(paste(organization_name, " (", start, " - ", end, ")", sep = "")),
     div(
@@ -62,6 +70,12 @@ ui <- page_navbar(
     generateTitlePanel(),
     layout_columns(
       fill = FALSE,
+#add data filter/ Madison K's idea with collaboration with Elizabeth Stregger
+#min date is earliest date in dataset, max is latest
+#date inputs will be called start date and end date as they will be where the 
+#data visualization begins and ends 
+#this affects article collaborations and chart on summary, but not collaboration cities or ORCIDs
+      dateRangeInput("input_date_range", "Date range", start = min_date, end = max_date, min = min_date, max = max_date),
       value_box(
         title = "Article Collaborations",
         value = textOutput("collab_num_updated"),
@@ -120,23 +134,32 @@ ui <- page_navbar(
 )
 
 # Server function
+#filter data for date range in reactive data frame
 server <- function(input, output, session) {
   # Create a reactive file reader to read the CSV file
   reader <- reactiveFileReader(intervalMillis = 1000, session, filePath = file_path, readFunc = read.csv)
   
   # Reactive data frame to read and debug
+  #filter data using "Start date" and "End date"
   data <- reactive({
     df <- reader()
     print("Data read. Number of rows:")
     print(nrow(df))
     print("Column names:")
     print(names(df))
+    print(df$issued)
+    #print(input$input_date_range[1])
+    df <- df[df$issued >= input$input_date_range[1] & df$issued <= input$input_date_range[2],]
+    print(nrow(df))
     df
+    
   })
+  
   
   # Count unique collaborations by DOI
   collab_num <- reactive({
     df <- data()
+    df <- df[df$issued >= input$input_date_range[1] & df$issued <= input$input_date_range[2],]
     n <- n_distinct(df$doi) 
   })
   
@@ -147,8 +170,9 @@ server <- function(input, output, session) {
   
   # Count unique cities of collaborations
   collab_cities_num <- reactive({ 
-    data <- reader()
-    n_distinct(data$city2) 
+    df <- data()
+    df <- df[df$issued >= input$input_date_range[1] & df$issued <= input$input_date_range[2],]
+    n_distinct(df$city2) 
   })
   
   output$collab_cities_num_updated <- renderText({
@@ -157,8 +181,9 @@ server <- function(input, output, session) {
   
   # Count unique ORCID IDs
   orcid_id_num <- reactive({ 
-    data <- reader()
-    n_distinct(data$orcid1)  
+    df <- data()
+    df <- df[df$issued >= input$input_date_range[1] & df$issued <= input$input_date_range[2],]
+    n_distinct(df$orcid1)  
   })
   
   output$orcid_id_num_updated <- renderText({
@@ -379,6 +404,7 @@ server <- function(input, output, session) {
 
 
       # Render article-level table
+      # currently doesn't work 
       output$articleTable <- renderDataTable({
         datatable(
           article_data(),
@@ -418,7 +444,7 @@ server <- function(input, output, session) {
               
               h4("4. Have you made any article collaborations during the data pull period?"),
               p(paste("The script behind this dashboard only includes article collaborations that existed from ", 
-                      start_date, " to ", update_date,
+                      min_date, " to ", max_date,
                       ". If you did not make any article collaborations in that time frame, your ORCID iD will not appear in the list of collaborations.", sep="")),
               
               h4("5. Still not sure?"),

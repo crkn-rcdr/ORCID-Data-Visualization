@@ -74,10 +74,10 @@ rm(list = ls())
 # 8. Make sure to leave the quotation marks (e.g. orcid_client_id <- "APP-FDFJKDSLF320SDFF" and orcid_client_secret <- "c8e987sa-0b9c-82ed-91as-1112b24234e"). 
 
 # copy/paste your client ID from https://orcid.org/developer-tools
-orcid_client_id <- "PASTE MY CLIENT ID HERE"
+orcid_client_id <- "APP-PBJMI06CPEDMQDUI"
 
 # copy/paste your client secret from https://orcid.org/developer-tools
-orcid_client_secret <- "PASTE MY CLIENT SECRET HERE"
+orcid_client_secret <- "d98e153e-60c2-41d6-a065-4a0832d3b74f"
 
 # This gets a /read-public scope access token
 orcid_request <- POST(url  = "https://orcid.org/oauth/token",
@@ -128,26 +128,26 @@ setwd("PASTE YOUR WORKING DIRECTORY HERE")
 # set the time period of interest: this script will compile collaboration data since Jan 1 of this year.
 # replace the YYYY with a 4 digit year.
 # the more years of data desired, the longer some portions of this script will take to run
-my_year = YYYY;
+my_year = 2020;
 
 # set the home institution identifiers
-ringgold_id <- "enter your institution's ringgold" 
-grid_id <- "enter your institution's grid ID" 
-ror_id <- "enter your institution's ROR ID"
+ringgold_id <- "15383" 
+grid_id <- "260288.6" 
+ror_id <- "03grc6f14"
 # leave the @ off the email domain, if you want to catch subdomains (e.g. @tuj.temple.edu)
-email_domain <- "enter your institution's email domain" 
-organization_name <- "enter your organization's name"
+email_domain <- "@mta.ca" 
+organization_name <- "Mount Allison University"
 
 # Set a short name key word here that you will use to filter for ORCID records from the home institution later
 # Keep it short, like the state name (e.g. Oklahoma). (For Temple University, used "Temple")
 # If you are adding more than one keyword, separate them by a pipe (|)
-my_org_keyword = "enter your institution's keyword"
+my_org_keyword = "Mount Allison University | Mount Allison | MTA"
 
 # set the institution's main location information (for use when precise location info is blank)
-anchor_org<-"enter your institution's name"
-anchor_city<-"enter your institution's city"
-anchor_region<-"enter your institution's state"
-anchor_country<-"enter your institution's country"
+anchor_org<-"Mount Allison University"
+anchor_city<-"Sackville"
+anchor_region<-"New Brunswick"
+anchor_country<-"Canada"
 
 # set up GeoNames in R Environment ------------------------------------------------------------
 
