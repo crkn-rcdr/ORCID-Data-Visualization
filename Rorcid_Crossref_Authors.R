@@ -1,7 +1,36 @@
-# Script by Olivia Given Castello, with contributions from Isabela Souza Cefrin based on: 
-# https://ciakovx.github.io/rorcid.html and 04-rcrossref_metadata.R at https://github.com/ciakovx/fsci2022/tree/main/code
-# Retrieves ORCID profile and Crossref metadata for authors from a given institution, 
-# since a given year, paired with that of the co-authors with whom they collaborated.
+# -------------------------------------------------------------------------
+# File: Rorcid_Crossref_Authors.R
+# Project: ORCID-Data-Visualization 
+# Repository : https://github.com/crkn-rcdr/ORCID-Data-Visualization
+# Original author: Olivia Given Castello
+# Contributions : Isabela Souza
+# Based on : 
+#         -https://ciakovx.github.io/rorcid.html
+#         -04-rcrossref_metadata.R at https://github.com/ciakovx/fsci2022/tree/main/code
+#
+# LICENSE:This project is a derivative of Collaboration Data Visualization © 2022 by Lyrasis, used under CC BY-SA 4.0.
+#       -https://creativecommons.org/licenses/by-sa/4.0/
+#
+# Purpose:
+#   Retrieve ORCID records for a home institution, pull Crossref/DataCite
+#   metadata for their DOIs, and build a co-author dataset for mapping and visualization
+#
+# Inputs / prerequisites:
+#   - ORCID public API token saved in .Renviron (ORCID_TOKEN)
+#   - Crossref email saved in .Renviron (e.g. crossref_email = "you@example.com")
+#   - GeoNames username set via options(geonamesUsername = "your_username")
+#   - Year and Home institution IDs & settings configured in the “set some variables” section
+#   - Existing data/ folder in the project root
+#
+# Outputs:
+#   - data/orcid-data.csv        # co-author + affiliation data
+#   - (optionally) data/orcid_data_latlng.csv after running Geonames_Get_Lat_Long.R
+#
+# How to run:
+#   - Open the ORCID-Data-Visualization project (Rproj or VS Code workspace)
+#   - Install/load required packages in this script
+#   - Run the entire file
+# -------------------------------------------------------------------------
 
 # Install and load packages -----------------------------------------------
 
@@ -121,10 +150,8 @@ rorcid::orcid_auth()
 
 # set some variables   ----------------------------------------------------------------------------
 
-# set the working directory where this script is
-# a folder called "data" is also expected to be in this directory
-setwd("PASTE YOUR WORKING DIRECTORY HERE")
 
+# Assumes working directory is the project root (with ORCID-Data-Visualization.Rproj and data/). No setwd() needed.
 # set the time period of interest: this script will compile collaboration data since Jan 1 of this year.
 # replace the YYYY with a 4 digit year.
 # the more years of data desired, the longer some portions of this script will take to run
@@ -699,8 +726,8 @@ names_df <- rbind(master_names,credit_names)
 # unnest the author list for each CrossRef DOI 
 cr_what_auths <- cr_merge %>% unnest(author)
 
-# unnest the author list for each DataCite DOI
-dc_what_auths <- dc_merge %>% unnest(author)
+# unnest the author and title list for each DataCite DOI
+dc_what_auths <- dc_merge %>% unnest(author) %>% unnest(title)
 
 # rename columns to match CrossRef columns
 dc_what_auths <- dc_what_auths %>%
@@ -1048,6 +1075,12 @@ co_authors_full_info <- co_authors_full_info %>% select(doi:country2)
 # get latitude and longitude data for each location:
 # the sourced script (Geonames_Get_Lat_Long.R) will generate a final CSV file: "./data/orcid_data_latlng.csv"
 source("./Geonames_Get_Lat_Long.R")
+
+
+file.rename(
+  "data/orcid_data_latlng.csv",
+  paste0("data/orcid_data_latlng_",my_year,".csv")
+)
 
 # Ta da, you should now have a data file to visualize with Shiny!
 
