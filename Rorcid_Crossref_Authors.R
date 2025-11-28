@@ -232,7 +232,7 @@ my_employment <- rorcid::orcid_employments(my_orcids_data$orcid_identifier_path)
 #write(to_write,"./data/employment.json")
 
 # read it back in, if necessary
-#my_employment <- read_json("./data/processed/employment.json", simplifyVector = TRUE)
+my_employment <- read_json("./data/employment.json", simplifyVector = TRUE)
 ##### WRITE/READ JSON
 
 # extract the employment data and mutate the dates
