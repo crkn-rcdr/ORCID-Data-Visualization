@@ -1,3 +1,37 @@
+# ---------------------------------------------------------------
+# File : app.R
+# Project : ORCID-Data-Visualization
+# Repository : https://github.com/crkn-rcdr/ORCID-Data-Visualization
+# Original author : Isabela Souza
+# Contributions :
+# LICENSE:This project is a derivative of Collaboration Data Visualization © 2022 by Lyrasis, used under CC BY-SA 4.0.
+#       -https://creativecommons.org/licenses/by-sa/4.0/
+# Purpose :
+#   Provide an interactive Shiny dashboard that visualizes ORCID
+#   -linked research collaborations for a selected institution.
+#   The dashboard includes summary metrics, a global collaboration
+#   map, and indiviual ORCID search.
+#
+# Inputs :
+#   - orcid_data_latlng.csv (processed ORCID–Crossref dataset 
+#     including institutional names, locations, DOIs, and ORCID IDs)
+#   - variables: need to enter the organization name and date range
+#   - run the required R packages
+#
+# Outputs :
+#  Shiny dashboard that opens, consists of:
+#   - Interactive summary dashboard
+#   - Bar graph of top collaborating institutions
+#   - Leaflet world map showing collaboration density by location
+#   - Searchable tables of institutions and article DOIs
+#
+# How to run :
+# Open the ORCID-Data-Visualization RStudio project
+# Ensure all required packages are installed
+# Confirm the data file path is correct
+# Run: shiny::runApp("app.R")  or click "Run App" in RStudio
+# ---------------------------------------------------------------
+
 # Install required packages (uncomment to install)
 # install.packages("shiny")  
 # install.packages("readr") 
@@ -193,8 +227,8 @@ server <- function(input, output, session) {
         axis.line = element_line(color = "white"),
         axis.ticks = element_blank(),
         # make text bigger
-        axis.text = element_text(size = 15),
-        axis.title = element_text(size = 16)
+        axis.text = element_text(size = 12),
+        axis.title = element_text(size = 13)
       ) +
       ylab("Number of article collaborations") +
       coord_flip()
@@ -219,7 +253,8 @@ server <- function(input, output, session) {
     
     # Get unique locations with their associated organizations
     unique_institutions <- data() %>%
-      select(org2, city2, region2, country2, lat2, lng2, title) %>%
+      # select(org2, city2, region2, country2, lat2, lng2, title) %>%
+      select(org2, city2, region2, country2, lat2, lng2) %>%
       filter(!is.na(lat2) & !is.na(lng2)) %>%
       group_by(lat2, lng2) %>%
       summarise(
@@ -237,7 +272,7 @@ server <- function(input, output, session) {
       summarise(
         `org2 occurrence` = n(),
         dois = list(unique(doi)),
-        titles = list(unique(title)),
+        # titles = list(unique(title)),
         .groups = 'drop'
       )
     
@@ -288,7 +323,7 @@ server <- function(input, output, session) {
 
       # Render map
       leaflet(data=filtered_data) %>%
-        addTiles() %>%
+        addTiles(options = tileOptions(noWrap = TRUE)) %>%
         addCircles(lng = ~lng2, lat = ~lat2) %>%
         addCircleMarkers(data=filtered_data,lng = ~lng2, lat = ~lat2,
                          radius = ~sqrt(filtered_data$`org2 occurrence`) * 4,
@@ -370,11 +405,14 @@ server <- function(input, output, session) {
         data() %>%
           filter(!is.na(org2) & org2 != "" & !str_detect(org2, "^\\s*$")) %>%
           filter(grepl(search_term, orcid1, ignore.case = TRUE)) %>%
-          select(doi, title) %>%
+          # select(doi, title) %>%
+          # distinct() %>%
+          # filter(!is.na(doi)) & (!is.na(title)) %>%
+          # rename(DOI = doi, Title = title)
+          select(doi) %>%
           distinct() %>%
-          filter(!is.na(doi) & !is.na(title)) %>%
-          rename(DOI = doi, 
-                 Title = title)
+          filter(!is.na(doi)) %>%
+          rename(DOI = doi)
       })
 
 
